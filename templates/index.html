@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Hub</span>
+                </div>
+            </div>
+            
+            <div class="actions-area">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate spinner-icon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats / Quick Info Row -->
+        <section class="info-row">
+            <div class="info-card">
+                <span class="info-label">Feed Source</span>
+                <span class="info-value"><a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank">Google Cloud RSS <i class="fa-solid fa-arrow-up-right-from-square"></i></a></span>
+            </div>
+            <div class="info-card">
+                <span class="info-label">Total Notes</span>
+                <span id="total-count" class="info-value">-</span>
+            </div>
+            <div class="info-card">
+                <span class="info-label">Last Checked</span>
+                <span id="last-checked" class="info-value">Never</span>
+            </div>
+        </section>
+
+        <!-- Filter & Control Panel -->
+        <section class="controls-panel">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search release notes...">
+            </div>
+            
+            <div class="filter-group">
+                <button class="filter-btn active" data-category="all">All</button>
+                <button class="filter-btn" data-category="feature"><span class="badge feature-bg"></span> Feature</button>
+                <button class="filter-btn" data-category="announcement"><span class="badge announcement-bg"></span> Announcement</button>
+                <button class="filter-btn" data-category="issue"><span class="badge issue-bg"></span> Issue / Deprecation</button>
+                <button class="filter-btn" data-category="other">Other</button>
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Loading State -->
+            <div id="loading-state" class="loading-state">
+                <div class="spinner"></div>
+                <p>Fetching latest release notes from BigQuery feed...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="error-state hidden">
+                <div class="error-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3>Failed to load release notes</h3>
+                <p id="error-message">Unknown error occurred</p>
+                <button id="retry-btn" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrows-rotate"></i> Retry Connection
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state hidden">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <h3>No release notes found</h3>
+                <p>Try resetting filters or searching for something else.</p>
+            </div>
+
+            <!-- Notes Feed -->
+            <div id="notes-feed" class="notes-feed hidden">
+                <!-- Feed cards injected via JS -->
+            </div>
+        </main>
+
+        <!-- Selection & Tweeting Tray (Floating Drawer) -->
+        <div id="tweet-drawer" class="tweet-drawer">
+            <div class="drawer-header">
+                <div class="drawer-title">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <h3>Compose Tweet</h3>
+                </div>
+                <button id="close-drawer-btn" class="close-btn" title="Cancel selection">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="drawer-body">
+                <div class="selected-note-preview">
+                    <div id="selected-meta" class="selected-meta"></div>
+                    <div id="selected-preview-text" class="selected-preview-text"></div>
+                </div>
+                <div class="tweet-composer-area">
+                    <label for="tweet-textarea">Draft Tweet (X / Twitter limit: 280 chars)</label>
+                    <textarea id="tweet-textarea" rows="4" placeholder="Draft your tweet..."></textarea>
+                    <div class="composer-meta">
+                        <span id="char-counter" class="char-counter">0 / 280</span>
+                    </div>
+                </div>
+            </div>
+            <div class="drawer-actions">
+                <button id="tweet-share-btn" class="btn btn-tweet">
+                    <i class="fa-brands fa-x-twitter"></i> Post to X
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
